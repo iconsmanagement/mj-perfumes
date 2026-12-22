@@ -47,7 +47,7 @@ for (const p of L) { const que = `Perfume árabe para ${GEN[p.g]}`, dp = p.d ? `
 ${p.d ? `<div class="fdu"><span>${p.d[3] === 'c' ? 'Dupe' : 'Alternativa'} de ${TIPO[p.d[2]]}</span>${CERCA[p.d[3]]} <b>${p.d[0]}</b>, de ${p.d[1]}. Es una creación de ${p.marca}, no una réplica.</div>` : p.propio ? `<div class="fdu"><span>Creación propia</span>No sigue a ninguna fragancia famosa: es la firma de ${p.marca}.</div>` : ''}
 ${n.length ? `<h2>Notas de ${p.nombre}</h2><dl>${n.map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl>` : ''}
 <p class="fv">${p.v ? plata(p.v) : 'Precio por confirmar'}</p><p class="pe">${p.v > TIENDA.envioGratisDesde ? 'Envío gratis con este perfume.' : `Envío ${plata(TIENDA.envio)}. Gratis en pedidos superiores a ${plata(TIENDA.envioGratisDesde)}.`}</p>
-<div class="pb"><a class="btn or" href="@/index.html#agregar-${p.id}">Agregar a la bolsa<i class="go"></i></a><a class="btn ol" target="_blank" rel="noopener" href="${wa(`Hola MJ Perfumes, me interesa ${p.nombre} de ${p.marca}.`)}">Preguntar por WhatsApp<i class="go"></i></a></div>
+<div class="pb"><a class="btn or" href="@/index.html#agregar-${p.id}">Agregar al carrito<i class="go"></i></a><a class="btn ol" target="_blank" rel="noopener" href="${wa(`Hola MJ Perfumes, me interesa ${p.nombre} de ${p.marca}.`)}">Preguntar por WhatsApp<i class="go"></i></a></div>
 ${p.cat.length ? `<p class="pc">Ideal para: ${p.cat.map(k => `<a href="@/${uC(k)}">${CATEGORIAS.find(x => x[0] === k)[1].toLowerCase().replace(/^para el /, '')}</a>`).join(', ')}</p>` : ''}</div></section>
 <section><h2>También te pueden gustar</h2><div class="grid">${rel.map(tarjeta).join('')}</div></section>`, ld(pr) + migas([['Perfumes árabes', ''], [p.marca, uM(p.marca)], [p.nombre, p.url]]), p.img); }
 
