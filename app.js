@@ -379,7 +379,7 @@ const reco = () => { const [g, fam, max] = PREGUNTAS.map(([, o], i) => o[$(`inpu
   $('#qres').innerHTML = `<p>Tus tres opciones</p>${l.map(p => `<button class="op" data-ficha="${p.id}"><span class="oi">${pic(p)}</span><span class="ox"><b>${p.nombre}</b>${p.marca}<br>${precio(p.precios[t0(p)])}</span><i class="go"></i></button>`).join('')}`;
   const b = { F: 'hawas', D: 'khamrah', M: 'khamrah', L: 'rome' }[fam], first = !fondo; if (!first && !calm) gsap.from('.op', { x: 40, opacity: 0, duration: .5, stagger: .08, clearProps: 'all' });
   if (b === fondo) return; fondo = b;
-  const im = new Image(); im.src = `img/portada-${b}.webp`; im.alt = ''; const old = $('#qbg').querySelectorAll('img'); $('#qbg').append(im);
+  const im = new Image(); im.src = `img/fondo-${b}.webp`; im.alt = ''; const old = $('#qbg').querySelectorAll('img'); $('#qbg').append(im);
   if (first || calm) return old.forEach(o => o.remove());
   gsap.from(im, { opacity: 0, duration: .8, onComplete: () => old.forEach(o => o.remove()) }); };
 $('#qform').addEventListener('change', reco); $('#qform').addEventListener('submit', e => e.preventDefault()); pinta(); pintaD(); reco(); draw();

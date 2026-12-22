@@ -39,13 +39,13 @@ void main(){vec2 p=vP; float w,k=campo(p,w),e=k*(1.-k)*4.; vec2 d=vec2(dir,(w-.5
   if(movil>.5)c=mix(c,vec3(.035,.012,.008),smoothstep(.84,1.,u.y));
   gl_FragColor=vec4(c+(hs(p)-.5)*.008,1.);}`],
     // portada con video: a resolución completa, y el mismo humo la descubre y la borra
-    cine: [PLENO, CAMPO + `varying vec2 vP; uniform sampler2D V; uniform vec4 rv,reg; uniform vec2 par,foco; uniform vec3 lb; uniform float ent,zoom,brillo,barre,corte,movil;
+    cine: [PLENO, CAMPO + `varying vec2 vP; uniform sampler2D V; uniform vec4 rv,reg; uniform vec2 par,foco; uniform vec3 lb,lc,fn; uniform float ent,zoom,brillo,barre,corte,movil;
 void main(){vec2 p=vP; float w,k=campo(p,w),a=ent>.5?k:1.-k; if(a<.003)discard; vec2 d=vec2(dir,(w-.5)*1.6)*R.x*.05;
   vec2 q=foco+(p-foco)/zoom+par+(ent>.5?-d*(1.-k):d*k),u=(q-rv.xy)/rv.zw;
   float h0=.165+rv.y/rv.w,h1=.165-u.y; if(h1>0.&&h0>.165)u.y=.165-h1/(1.+(h0/.165-1.)/h0*h1); // el arco se alarga hasta llenar la portada del celular
   vec3 c=texture2D(V,clamp((u-reg.xy)/reg.zw,.001,.999)).rgb;
-  float lu=dot(c,vec3(.3,.59,.11)),b=u.x*1.15+u.y*.4-barre; c=c*brillo+(lb*exp(-b*b*42.)+vec3(.12,.75,.5)*exp(-(b+.2)*(b+.2)*60.)*.5)*(lu*(1.-lu)*1.3+sqrt(lu)*.09);
-  vec3 f=vec3(.035,.012,.008); c=mix(c,mix(f,c,smoothstep(-.04,.5,p.x/R.x)),corte);
+  float lu=dot(c,vec3(.3,.59,.11)),b=u.x*1.15+u.y*.4-barre; c=c*brillo+(lb*exp(-b*b*42.)+lc*exp(-(b+.2)*(b+.2)*60.)*.5)*(lu*(1.-lu)*1.3+sqrt(lu)*.09);
+  vec3 f=fn; c=mix(c,mix(f,c,smoothstep(-.04,.5,p.x/R.x)),corte);
   if(movil>.5){c=mix(f,c,.36+.64*smoothstep(.12,.46,p.y/R.y)); c=mix(c,f,smoothstep(.84,1.,p.y/R.y));}
   gl_FragColor=vec4((c+(hs(p)-.5)*.006)*a,a);}`],
     copia: [PLENO, 'varying vec2 vP; uniform sampler2D A; void main(){vec2 u=vP/R;gl_FragColor=vec4(texture2D(A,vec2(u.x,1.-u.y)).rgb+(hs(vP)-.5)*.012,1.);}'],
@@ -153,7 +153,7 @@ void main(){vec2 p; float z=1.,al=1.,tw=.5+.5*sin(T*(2.+a.z*5.)+a.w*40.); vS=0.;
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, fw, fh); gl.disable(gl.BLEND);
     usa('fondo', tri, { A: a.t.fondo, B: n.t.fondo, N: ruido, ra: a.caja, rb: n.caja, la: a.luz, lb: n.luz, m: g.m, dir: g.dir, luz: g.luz, par: P2, foco: [n.bx, n.by] }); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); usa('copia', tri, { A: ft }); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.BLEND);
-    for (const s of vis) if (s.cine) { cuadro(s); usa('cine', tri, { V: s.cine.t, N: ruido, rv: s.caja, reg: s.cine.reg, m: g.m, dir: g.dir, ent: s === n ? 1 : 0, zoom: 1.025 * s.e.zoom, brillo: s.e.brillo, barre: s.e.barre, corte: movil ? 0 : Math.min(1, Math.max(0, -s.caja[0] / W * 5)), lb: s.luz, par: P2, foco: [s.bx, s.by] }); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    for (const s of vis) if (s.cine) { cuadro(s); usa('cine', tri, { V: s.cine.t, N: ruido, rv: s.caja, reg: s.cine.reg, m: g.m, dir: g.dir, ent: s === n ? 1 : 0, zoom: 1.025 * s.e.zoom, brillo: s.e.brillo, barre: s.e.barre, corte: movil ? 0 : Math.min(1, Math.max(0, -s.caja[0] / W * 5)), lb: s.luz, lc: s.cine.luz2, fn: s.cine.fondo, par: P2, foco: [s.bx, s.by] }); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     for (const s of vis) { const e = s.e; if (e.aro > 0 && e.disp < 1) chispas(movil ? 430 : 900, { modo: 1, av: e.aro, disp: e.disp, rad: Math.min(s.bh * (movil ? .5 : .57), H * .3), c: [s.bx - P2[0] * .5, s.by - s.bh * .6 - P2[1] * .5], l: s.luz });
       if (e.c1 > 0 && e.k1 < 1.05) cinta({ P: s.r1, fase: s.fase, ancho: H * (movil ? .1 : .135), giro: .5, tuerce: 4.4, cab: e.c1, cola: e.k1, op: 1, s0: s.s0, s1: s.s1, s2: s.s2 }); }
     const ing = (s, frente) => s.t.notas.forEach((t, i) => { const q = s.ing[i], e = Math.max(0, s.e.ing * 1.24 - i * .12), v = Math.min(1, e); if (!v || q.f !== frente) return; const sale = s === a && ant >= 0, z = sale ? 1 + (1 - v) * .8 : .3 + .7 * e;
@@ -186,7 +186,7 @@ void main(){vec2 p; float z=1.,al=1.,tw=.5+.5*sin(T*(2.+a.z*5.)+a.w*40.); vS=0.;
     // p: perfumes con {id, seda:[sombra, medio, brillo], luz}
     preparar: async (p, i) => { const s = sl[i] ??= {}; return s.lista ??= (async () => {
       if (p.cine) { const im = new Image(); im.src = `img/portada-${p.id}.webp`; const [fr] = await Promise.all([carga(`img/frasco-${p.id}.webp`), im.decode()]), foto = tex(im, gl.RGB);
-        return void Object.assign(s, { id: p.id, cine: { corte: p.cine.corte, foto, t: foto, reg: [0, 0, 1, 1] }, t: { fondo: foto, frasco: fr.t, notas: [] }, luz: c3(p.luz), fase: 0, e: nuevo(), ok: true }); }
+        return void Object.assign(s, { id: p.id, cine: { corte: p.cine.corte, luz2: c3(p.cine.luz2), fondo: c3(p.cine.fondo), foto, t: foto, reg: [0, 0, 1, 1] }, t: { fondo: foto, frasco: fr.t, notas: [] }, luz: c3(p.luz), fase: 0, e: nuevo(), ok: true }); }
       const [fondo, fr, ...notas] = await Promise.all([carga(`img/portada-${p.id}.webp`, innerWidth > 860 ? 1280 : 960), carga(`img/frasco-${p.id}.webp`), ...[0, 1, 2].map(j => carga(`img/nota-${p.id}-${j}.webp`))]);
       Object.assign(s, { t: { fondo, frasco: fr.t, notas }, s0: c3(p.seda[0]), s1: c3(p.seda[1]), s2: c3(p.seda[2]), luz: c3(p.luz), fase: i * 2.1, e: nuevo(), ok: true }); })(); },
     lista: i => !!sl[i]?.ok,
@@ -206,7 +206,7 @@ void main(){vec2 p; float z=1.,al=1.,tw=.5+.5*sin(T*(2.+a.z*5.)+a.w*40.); vS=0.;
       entra(tl, n, dir, .78, sl[i]); return tl; },
   };
   const entra = (tl, e, dir, t, s) => { e.sg = dir; linea = tl;
-    // con video no hay seda ni aro: la cámara llega desde lejos, sube la luz y un destello rosa y verde recorre la escena
+    // con video no hay seda ni aro: la cámara llega desde lejos, sube la luz y un destello de dos colores recorre la escena
     if (s.cine) { if (s.cine.v) s.cine.v.currentTime = 0; const t0 = Math.max(0, t - .7);
       return tl.fromTo(e, { zoom: 1.3 }, { zoom: 1, duration: 3.4, ease: 'expo.out' }, t0).fromTo(e, { brillo: .12 }, { brillo: 1, duration: 2.1, ease: 'power2.inOut' }, t0).fromTo(e, { barre: .1 }, { barre: 1.9, duration: 2.3, ease: 'power1.inOut' }, t0 + .55).to(e, { dis: 0, duration: 1.35, ease: 'power1.out' }, t); }
     return tl.to(e, { dis: 0, duration: 1.35, ease: 'power1.out' }, t).fromTo(e, { giro: .85 * dir }, { giro: 0, duration: 2, ease: 'power3.out' }, t).fromTo(e, { bril: -.6 }, { bril: 1.7, duration: 1.5, ease: 'power1.inOut' }, t + .9)
