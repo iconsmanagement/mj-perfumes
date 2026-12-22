@@ -41,10 +41,12 @@ void main(){vec2 p=vP; float w,k=campo(p,w),e=k*(1.-k)*4.; vec2 d=vec2(dir,(w-.5
     // portada con video: a resolución completa, y el mismo humo la descubre y la borra
     cine: [PLENO, CAMPO + `varying vec2 vP; uniform sampler2D V; uniform vec4 rv,reg; uniform vec2 par,foco; uniform vec3 lb; uniform float ent,zoom,brillo,barre,corte,movil;
 void main(){vec2 p=vP; float w,k=campo(p,w),a=ent>.5?k:1.-k; if(a<.003)discard; vec2 d=vec2(dir,(w-.5)*1.6)*R.x*.05;
-  vec2 q=foco+(p-foco)/zoom+par+(ent>.5?-d*(1.-k):d*k),u=(q-rv.xy)/rv.zw; vec3 c=texture2D(V,clamp((u-reg.xy)/reg.zw,.001,.999)).rgb;
+  vec2 q=foco+(p-foco)/zoom+par+(ent>.5?-d*(1.-k):d*k),u=(q-rv.xy)/rv.zw;
+  float h0=.165+rv.y/rv.w,h1=.165-u.y; if(h1>0.&&h0>.165)u.y=.165-h1/(1.+(h0/.165-1.)/h0*h1); // el arco se alarga hasta llenar la portada del celular
+  vec3 c=texture2D(V,clamp((u-reg.xy)/reg.zw,.001,.999)).rgb;
   float lu=dot(c,vec3(.3,.59,.11)),b=u.x*1.15+u.y*.4-barre; c=c*brillo+(lb*exp(-b*b*42.)+vec3(.12,.75,.5)*exp(-(b+.2)*(b+.2)*60.)*.5)*(lu*(1.-lu)*1.3+sqrt(lu)*.09);
   vec3 f=vec3(.035,.012,.008); c=mix(c,mix(f,c,smoothstep(-.04,.5,p.x/R.x)),corte);
-  if(movil>.5){c=mix(f,c,smoothstep(.03,.42,u.y)); c=mix(c,f,smoothstep(.84,1.,p.y/R.y));}
+  if(movil>.5){c=mix(f,c,.36+.64*smoothstep(.12,.46,p.y/R.y)); c=mix(c,f,smoothstep(.84,1.,p.y/R.y));}
   gl_FragColor=vec4((c+(hs(p)-.5)*.006)*a,a);}`],
     copia: [PLENO, 'varying vec2 vP; uniform sampler2D A; void main(){vec2 u=vP/R;gl_FragColor=vec4(texture2D(A,vec2(u.x,1.-u.y)).rgb+(hs(vP)-.5)*.012,1.);}'],
     bruma: [PLENO, CAMPO + `varying vec2 vP; uniform vec3 lb; void main(){float w,k=campo(vP,w),e=k*(1.-k)*4.;
@@ -140,10 +142,10 @@ void main(){vec2 p; float z=1.,al=1.,tw=.5+.5*sin(T*(2.+a.z*5.)+a.w*40.); vS=0.;
 
   // pasa el cuadro actual del video a la tarjeta gráfica, solo cuando cambia
   const cuadro = ({ cine: c }) => { const v = c.v; if (!v || v.readyState < 2 || v.currentTime === c.ult) return; c.ult = v.currentTime; c.tv ??= tex(new Uint8Array(256 * 256 * 3), gl.RGB);
-    gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, c.tv); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); c.t = c.tv; c.reg = c.corto ? [c.corte, 0, 1 - c.corte, 1] : [0, 0, 1, 1]; };
+    gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, c.tv); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); c.t = c.tv; c.reg = c.corto ? [c.corte[0], 0, c.corte[1] - c.corte[0], 1] : [0, 0, 1, 1]; };
   // el video se pide cuando su portada ya se ve. Mientras llega, o si el teléfono no deja reproducirlo, queda la foto
   const rueda = v => sl.forEach((s, i) => { const c = s.cine; if (!c || navigator.connection?.saveData) return; const va = v && (i === act || i === ant); if (!va) return c.v?.paused === false && c.v.pause();
-    const corto = movil && W < 600 && -s.caja[0] / s.caja[2] > c.corte; if (!c.v || (c.corto && !corto)) { c.v?.remove(); const n = c.v = document.createElement('video'); c.corto = corto; c.ult = -1; c.t = c.foto; c.reg = [0, 0, 1, 1]; n.className = 'esc-v'; n.muted = n.loop = n.playsInline = true; n.setAttribute('muted', ''); n.setAttribute('aria-hidden', 'true');
+    const corto = movil && W < 600 && -s.caja[0] / s.caja[2] > c.corte[0] && (W - s.caja[0]) / s.caja[2] < c.corte[1]; if (!c.v || (c.corto && !corto)) { c.v?.remove(); const n = c.v = document.createElement('video'); c.corto = corto; c.ult = -1; c.t = c.foto; c.reg = [0, 0, 1, 1]; n.className = 'esc-v'; n.muted = n.loop = n.playsInline = true; n.setAttribute('muted', ''); n.setAttribute('aria-hidden', 'true');
       n.innerHTML = [['av1', '; codecs="av01.0.12M.08"'], ['h264', '']].map(([k, t]) => `<source src="video/${s.id}${corto ? '-m' : ''}.${k}.mp4" type='video/mp4${t}'>`).join(''); cv.after(n); }
     if (c.v.paused && !c.pide) { c.pide = true; c.v.play().catch(() => {}).finally(() => setTimeout(() => c.pide = false, 700)); } });
 

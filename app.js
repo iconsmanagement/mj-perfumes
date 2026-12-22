@@ -31,8 +31,8 @@ $('#fWa').textContent = 'WhatsApp ' + TIENDA.whatsappTexto; $('#fWa').href = 'ht
 /* ---------- Portada ---------- */
 const hero = $('.hero'), hb = $('#hb'); let hi = -1;
 const heroBox = p => { const m = innerWidth <= 860, w = hero.clientWidth, h = m ? parseFloat(getComputedStyle(hero).paddingTop) + 30 : hero.clientHeight;
-  const c = p.cine, W = c && m ? .4 * h / c.alto * 16 / 9 : Math.max(w, h * 16 / 9), H = W * 9 / 16;
-  return { m, h, W, H, x: clamp(w - W, (m ? .5 : c ? .7 : .62) * w - p.port.x * W, 0), y: m ? .86 * h - p.port.y * H : (h - H) * (c ? .5 : 1) }; };
+  const c = p.cine, W = c && m ? c.movil * h / c.alto * 16 / 9 : Math.max(w, h * 16 / 9) * (c ? c.zoom : 1), H = W * 9 / 16;
+  return { m, h, W, H, x: clamp(w - W, (m ? .5 : c ? .715 : .62) * w - p.port.x * W, 0), y: m ? (c ? .875 : .86) * h - p.port.y * H : (h - H) * (c ? .5 : 1) }; };
 const altoF = (p, m, h, H) => p.cine ? H * p.cine.alto : m ? h * Math.min(.47 * p.port.k, .405) : Math.min(h * .6, 560) * p.port.k;
 const placeHero = () => { const p = P[hi], { m, h, W, H, x, y } = heroBox(p);
   $$('#hbg > :is(img, .cinta)').forEach(im => im.style.cssText += `;width:${W}px;height:${H}px;left:${x}px;top:${y}px`);

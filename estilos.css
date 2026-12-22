@@ -323,3 +323,4 @@ h2{line-height:1.05}
   .hcta,.htit{transition:transform .9s cubic-bezier(.3,0,.1,1)}.cine .hcta,.cine .htit{transform:translateY(-4.4vh)}.cine .htit h1{font-size:clamp(52px,min(7.1vw,14.4vh),124px)}
   .cine .hcard h3{font-size:30px;white-space:nowrap}.cine .hcard p{grid-area:1/1/2/3}.cine .hcard h3{grid-area:2/1}.cine .hcard b{grid-area:2/2;margin:0;align-self:end}.cine .hcard .btn{grid-area:1/3/3/4;margin-left:10px}
 }
+@media(max-width:860px){.cine .htit h1>.ln{font-size:.84em}.cine:not(.gl3) .hbg :is(img,.cinta){-webkit-mask-image:linear-gradient(#0000,#000 26%);mask-image:linear-gradient(#0000,#000 26%)}}
