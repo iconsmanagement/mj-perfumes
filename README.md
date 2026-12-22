@@ -28,6 +28,11 @@ python3 -m http.server 8000
 
 Abre http://localhost:8000
 
+## Publicar cambios
+
+Netlify está enlazado con este repositorio: cada cambio que llega a la rama `main` se publica solo.
+Cada publicación gasta créditos del plan de Netlify, así que conviene juntar varios cambios en uno.
+
 ## Armar la versión pública
 
 Necesitas Node.js. Este comando crea `sitio/` con una página por perfume, marca y categoría:
