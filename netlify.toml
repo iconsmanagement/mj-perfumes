@@ -1,0 +1,4 @@
+# Netlify arma la versión pública y publica la carpeta sitio/
+[build]
+  command = "node construir.js https://mj-perfumes.netlify.app"
+  publish = "sitio"

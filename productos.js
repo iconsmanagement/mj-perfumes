@@ -1,0 +1,55 @@
+// Todo lo que cambia de una tienda a otra vive aquí.
+const TIENDA = {
+  nombre: 'MJ Perfumes',
+  whatsapp: '573112475558',   // indicativo + número, sin signos
+  whatsappTexto: '+57 311 247 55 58',
+  envio: 17000,               // pesos colombianos
+  envioGratisDesde: 350000,   // gratis solo si los productos SUPERAN este valor
+  pago: 'transferencia bancaria',
+};
+
+// precios: { 'tamaño': valor en pesos }. Con null la tienda muestra "Precio por confirmar".
+// Ejemplo con precio: precios: { '100 ml': 210000 }
+// titulo, seda y luz: el texto, los colores de la seda (sombra, medio, brillo) y la luz de la portada.
+// hall / slab / port: dónde se apoya el frasco (fracción del ancho y alto de cada imagen). h y k: tamaño del frasco.
+const PERFUMES = [
+  { id: 'rome', g: 'H', fam: 'M', cat: ['calor', 'oficina', 'noche'], top: 40, foto: true, nombre: 'Rome Extradose', marca: 'Mast', ar: 'روما', familia: 'Fresco amaderado', color: '#8c2f4e',
+    texto: 'Bergamota y limón al abrir, hoja de higuera y manzana verde en el centro, y un fondo de sándalo y guayaco.',
+    ideal: 'Hombre, oficina y salidas',
+    notas: [['Salida', 'Bergamota'], ['Corazón', 'Hoja de higuera'], ['Fondo', 'Sándalo']],
+    precios: { '80 ml': 320000 },
+    ratio: .3463, hall: { x: .197, y: .779, h: .35 }, arco: .2137, slab: { x: .326, y: .705, h: .57 }, fx: 'petalo',
+    titulo: ['Sombra', 'de <em>higuera</em>'], seda: ['#4d1420', '#cf8a72', '#ffe9da'], luz: '#ff9d82', port: { x: .68, y: .81, k: 1.08 } },
+  { id: 'khamrah', g: 'U', fam: 'D', cat: ['frio', 'noche', 'dulce'], top: 1, foto: true, nombre: 'Khamrah', marca: 'Lattafa', ar: 'خمرة', familia: 'Dulce especiado', color: '#a8481a',
+    texto: 'Canela y nuez moscada sobre dátil y praliné, con vainilla y haba tonka al final. Dulce, cálido y envolvente.',
+    ideal: 'Hombre y mujer, noches y clima fresco',
+    notas: [['Salida', 'Canela'], ['Corazón', 'Dátil'], ['Fondo', 'Vainilla']],
+    precios: { '100 ml': 253000 },
+    ratio: .764, hall: { x: .5, y: .779, h: .235 }, arco: .5006, slab: { x: .281, y: .66, h: .42 }, fx: 'arena',
+    titulo: ['Oriente', 'en tu <em>piel</em>'], seda: ['#5a2c06', '#d29a3e', '#fff1c4'], luz: '#ffb35c', port: { x: .648, y: .825, k: .8 } },
+  { id: 'hawas', g: 'H', fam: 'F', cat: ['calor', 'gym', 'fresco', 'oficina'], top: 7, foto: true, nombre: 'Hawas Ice', marca: 'Rasasi', ar: 'هوس', familia: 'Fresco frutal', color: '#0d4a6c',
+    texto: 'Manzana helada, bergamota y anís estrellado, con azahar y ciruela en el centro y un fondo de musgo, ámbar y madera.',
+    ideal: 'Hombre, día y clima cálido',
+    notas: [['Salida', 'Manzana helada'], ['Corazón', 'Azahar'], ['Fondo', 'Musgo y madera']],
+    precios: { '100 ml': 283000 },
+    ratio: .5618, hall: { x: .803, y: .779, h: .3 }, arco: .784, slab: { x: .275, y: .735, h: .53 }, fx: 'luz',
+    titulo: ['Noche fría', 'de <em>oasis</em>'], seda: ['#3a321f', '#cdb67e', '#fffbe8'], luz: '#a9dcf2', port: { x: .657, y: .745, k: .92 } },
+];
+
+// Recomendador: aroma, para quién y presupuesto (pesos). Busca en todo el catálogo y sugiere tres.
+const PREGUNTAS = [
+  ['¿Para quién es?', [['Hombre', 'H'], ['Mujer', 'M'], ['Cualquiera', '']]],
+  ['¿Qué aroma prefiere?', [['Fresco', 'F'], ['Dulce', 'D'], ['Maderas', 'M'], ['Flores', 'L']]],
+  ['¿Cuánto quieres invertir?', [['Hasta $200.000', 200000], ['Hasta $300.000', 300000], ['Sin límite', 1e9]]],
+];
+
+// Categorías de la tienda: clave, nombre, frase, color de fondo y los dos perfumes de la portada (id).
+const CATEGORIAS = [
+  ['frio', 'Clima frío', 'Especias, vainilla y maderas que abrigan', '#6b2a12', ['khamrah', 'lattafa-badee-al-oud-oud-for-glory']],
+  ['calor', 'Clima cálido', 'Ligeros y frutales, para el calor', '#e98a2b', ['lattafa-yara-tous', 'armaf-club-de-nuit-sillage']],
+  ['gym', 'Para el gimnasio', 'Limpios y suaves, sin saturar', '#1f6f78', ['hawas', 'afnan-9-am-dive']],
+  ['fresco', 'Frescos', 'Cítricos, menta y notas marinas', '#2c6e4f', ['armaf-odyssey-limoni', 'armaf-odyssey-aqua']],
+  ['oficina', 'Oficina y diario', 'Elegantes, para usar todos los días', '#3b4a6b', ['armaf-club-de-nuit-iconic', 'lattafa-fakhar-black']],
+  ['noche', 'Noche y citas', 'Intensos, para que te recuerden', '#4a1838', ['afnan-9-pm', 'lattafa-asad-elixir']],
+  ['dulce', 'Dulces', 'Caramelo, chocolate y vainilla', '#b0476a', ['lattafa-yara', 'lattafa-eclaire']],
+];

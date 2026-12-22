@@ -1,0 +1,24 @@
+/* Páginas por perfume, marca y categoría (versión para publicar) */
+.pag main{max-width:1312px;margin:auto;padding:110px 16px 0}.pag header .bag{padding:0 20px;text-decoration:none;display:inline-flex;align-items:center}
+.pag h1{font-size:clamp(40px,6.4vw,92px)}.pag main>h2,.pag section>h2{font-size:clamp(30px,3.6vw,50px);margin:70px 0 24px}
+.migas{font-size:14px;margin-bottom:24px;opacity:.85}
+.pag .bajada{margin:18px 0 34px}
+.pp{display:grid;grid-template-columns:1fr 1.1fr;gap:14px;background:var(--cr);color:var(--ink);border-radius:var(--r);overflow:hidden}
+.pf{display:grid;place-items:center;padding:30px}.pf img{width:100%;height:min(560px,64vh);object-fit:contain;mix-blend-mode:multiply}
+.pi{padding:clamp(20px,3.4vw,48px)}.pi h1{font-size:clamp(36px,4.6vw,66px);margin:6px 0 16px;overflow-wrap:anywhere}.pi h2{font-size:22px;text-transform:none;letter-spacing:-.02em;margin:18px 0 10px}
+.pi .ft{display:flex;flex-wrap:wrap;gap:8px}.pi .ft span{padding:5px 13px;border:1px solid #1a0c0640;border-radius:99px;font-size:14px}
+.pi dl{margin:0;display:grid;gap:8px}.pi dl div{display:grid;grid-template-columns:90px 1fr}.pi dt{font-weight:600}.pi dd{margin:0}
+.pi .fv{font:400 44px/1 var(--t);letter-spacing:-.04em;margin:26px 0 6px}.pb{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}.pb .btn.ol{color:var(--ink);background:none;border-color:#1a0c0680;--d:var(--ink);--f:#fff}
+.mini h3 a{color:inherit;text-decoration:none}.mini a.mp{display:grid;place-items:center}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:left;padding:14px 12px;border-bottom:1px solid var(--linea);vertical-align:top}th{font-weight:600}td small{opacity:.8;font-size:14px}
+.dir>p,.dir details p{display:flex;flex-wrap:wrap;gap:4px 20px;padding:14px 0}.dir a{padding:6px 0}.dir h2{font-size:clamp(28px,3.4vw,46px)}.dir details{border-top:1px solid var(--linea)}.dir summary{cursor:pointer;padding:14px 0;font-size:18px}
+@media(max-width:860px){.pp{grid-template-columns:1fr}.pf{padding:20px 20px 0}.pf img{height:300px}.pag main{padding-top:92px}}
+/* Espacio para el sello del plan gratis de Netlify, abajo a la derecha */
+.flota{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 54px)}
+#cP{padding-bottom:66px}
+footer{padding-bottom:80px}
+@media(max-width:860px){.mundo .buy{padding-bottom:66px}.flota{right:auto;left:16px;bottom:max(16px,env(safe-area-inset-bottom))}}
+
+/* Portada: los controles quedan por encima del sello de Netlify */
+@media(min-width:861px){.hnav{bottom:calc(clamp(22px,3.6vh,40px) + 44px);right:calc(clamp(20px,4vw,64px) + 48px)}}
+@media(max-width:560px){.hstat{padding-left:72px;padding-right:0}}

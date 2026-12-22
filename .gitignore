@@ -1,0 +1,5 @@
+# Se genera con construir.js
+sitio/
+.netlify/
+node_modules/
+.DS_Store
