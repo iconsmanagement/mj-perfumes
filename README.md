@@ -15,6 +15,7 @@ Es HTML, CSS y JavaScript, sin base de datos ni dependencias que instalar. Las a
 | Títulos y textos de la página | `index.html` |
 | Colores y diseño | `estilos.css` |
 | Fotos | `img/` (destacados: `img/frasco-*.webp`; catálogo: `img/p/`) |
+| Video de la portada de Rome | `video/` (AV1 y H.264; los `-m` son el recorte para celular) y `img/portada-rome.webp` |
 | Vistas previas al compartir | `compartir/` |
 
 `app.js` maneja el catálogo, la bolsa y el pedido; `escena.js`, la portada animada; `viaje.js`, la entrada por los arcos.

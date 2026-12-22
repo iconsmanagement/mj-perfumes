@@ -38,6 +38,14 @@ void main(){vec2 p=vP; float w,k=campo(p,w),e=k*(1.-k)*4.; vec2 d=vec2(dir,(w-.5
   c+=mix(l,vec3(1.,.93,.82),.45)*e*(.2+w)*.42;
   if(movil>.5)c=mix(c,vec3(.035,.012,.008),smoothstep(.84,1.,u.y));
   gl_FragColor=vec4(c+(hs(p)-.5)*.008,1.);}`],
+    // portada con video: a resolución completa, y el mismo humo la descubre y la borra
+    cine: [PLENO, CAMPO + `varying vec2 vP; uniform sampler2D V; uniform vec4 rv,reg; uniform vec2 par,foco; uniform vec3 lb; uniform float ent,zoom,brillo,barre,corte,movil;
+void main(){vec2 p=vP; float w,k=campo(p,w),a=ent>.5?k:1.-k; if(a<.003)discard; vec2 d=vec2(dir,(w-.5)*1.6)*R.x*.05;
+  vec2 q=foco+(p-foco)/zoom+par+(ent>.5?-d*(1.-k):d*k),u=(q-rv.xy)/rv.zw; vec3 c=texture2D(V,clamp((u-reg.xy)/reg.zw,.001,.999)).rgb;
+  float lu=dot(c,vec3(.3,.59,.11)),b=u.x*1.15+u.y*.4-barre; c=c*brillo+(lb*exp(-b*b*42.)+vec3(.12,.75,.5)*exp(-(b+.2)*(b+.2)*60.)*.5)*(lu*(1.-lu)*1.3+sqrt(lu)*.09);
+  vec3 f=vec3(.035,.012,.008); c=mix(c,mix(f,c,smoothstep(-.04,.5,p.x/R.x)),corte);
+  if(movil>.5){c=mix(f,c,smoothstep(.03,.42,u.y)); c=mix(c,f,smoothstep(.84,1.,p.y/R.y));}
+  gl_FragColor=vec4((c+(hs(p)-.5)*.006)*a,a);}`],
     copia: [PLENO, 'varying vec2 vP; uniform sampler2D A; void main(){vec2 u=vP/R;gl_FragColor=vec4(texture2D(A,vec2(u.x,1.-u.y)).rgb+(hs(vP)-.5)*.012,1.);}'],
     bruma: [PLENO, CAMPO + `varying vec2 vP; uniform vec3 lb; void main(){float w,k=campo(vP,w),e=k*(1.-k)*4.;
   float n=ns(vP/R.y*.3+vec2(dir*T*.05,-T*.04)).r*.6+ns(vP/R.y*.5+vec2(dir*T*.09,.4)).r*.4; float d=e*smoothstep(.28,.72,n+w*.3-.12)*.55; gl_FragColor=vec4(mix(lb,vec3(1.,.9,.74),.55)*d,d*.62);}`],
@@ -123,17 +131,27 @@ void main(){vec2 p; float z=1.,al=1.,tw=.5+.5*sin(T*(2.+a.z*5.)+a.w*40.); vS=0.;
   const chispas = (n, o) => { usa('chispa', chis, { op: 1, ...o }); gl.drawArrays(gl.POINTS, 0, n); };
 
   let W = 0, H = 0, esc = 1, tope = 1, piso = 1, movil = false, T = 0, sl = [], par = [0, 0], meta = [0, 0], act = 0, ant = -1, vivo = true, corre = false, lentos = 0, cuadros = 0, visible = () => true, frascoVisto = () => true, dibujado = null, linea = null;
-  const g = { m: 1, dir: 1, luz: 1 }, nuevo = () => ({ c1: 0, k1: 0, c2: 0, k2: 0, aro: 0, disp: 0, dis: 1, ing: 0, giro: 0, bril: -1, sg: 1 });
+  const g = { m: 1, dir: 1, luz: 1 }, nuevo = () => ({ zoom: 1, brillo: 1, barre: -1, c1: 0, k1: 0, c2: 0, k2: 0, aro: 0, disp: 0, dis: 1, ing: 0, giro: 0, bril: -1, sg: 1 });
   cv.addEventListener('webglcontextlost', () => { vivo = false; cv.remove(); api.perdido?.(); });
   const mide = () => { cv.width = Math.round(W * esc); cv.height = Math.round(H * esc); const e = Math.min(.75, Math.sqrt(4.2e5 / (W * H))); fw = Math.round(W * e); fh = Math.round(H * e);
     gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, ft); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, fw, fh, 0, gl.RGB, gl.UNSIGNED_BYTE, null);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ft, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); };
 
+  // pasa el cuadro actual del video a la tarjeta gráfica, solo cuando cambia
+  const cuadro = ({ cine: c }) => { const v = c.v; if (!v || v.readyState < 2 || v.currentTime === c.ult) return; c.ult = v.currentTime; c.tv ??= tex(new Uint8Array(256 * 256 * 3), gl.RGB);
+    gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, c.tv); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); c.t = c.tv; c.reg = c.corto ? [c.corte, 0, 1 - c.corte, 1] : [0, 0, 1, 1]; };
+  // el video se pide cuando su portada ya se ve. Mientras llega, o si el teléfono no deja reproducirlo, queda la foto
+  const rueda = v => sl.forEach((s, i) => { const c = s.cine; if (!c || navigator.connection?.saveData) return; const va = v && (i === act || i === ant); if (!va) return c.v?.paused === false && c.v.pause();
+    const corto = movil && W < 600 && -s.caja[0] / s.caja[2] > c.corte; if (!c.v || (c.corto && !corto)) { c.v?.remove(); const n = c.v = document.createElement('video'); c.corto = corto; c.ult = -1; c.t = c.foto; c.reg = [0, 0, 1, 1]; n.className = 'esc-v'; n.muted = n.loop = n.playsInline = true; n.setAttribute('muted', ''); n.setAttribute('aria-hidden', 'true');
+      n.innerHTML = [['av1', '; codecs="av01.0.12M.08"'], ['h264', '']].map(([k, t]) => `<source src="video/${s.id}${corto ? '-m' : ''}.${k}.mp4" type='video/mp4${t}'>`).join(''); cv.after(n); }
+    if (c.v.paused && !c.pide) { c.pide = true; c.v.play().catch(() => {}).finally(() => setTimeout(() => c.pide = false, 700)); } });
+
   const dibuja = () => { const n = sl[act], a = ant >= 0 ? sl[ant] : n, vis = ant >= 0 ? [a, n] : [n], P2 = par.map(v => v * 14), fv = frascoVisto();
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, fw, fh); gl.disable(gl.BLEND);
     usa('fondo', tri, { A: a.t.fondo, B: n.t.fondo, N: ruido, ra: a.caja, rb: n.caja, la: a.luz, lb: n.luz, m: g.m, dir: g.dir, luz: g.luz, par: P2, foco: [n.bx, n.by] }); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); usa('copia', tri, { A: ft }); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.BLEND);
+    for (const s of vis) if (s.cine) { cuadro(s); usa('cine', tri, { V: s.cine.t, N: ruido, rv: s.caja, reg: s.cine.reg, m: g.m, dir: g.dir, ent: s === n ? 1 : 0, zoom: 1.025 * s.e.zoom, brillo: s.e.brillo, barre: s.e.barre, corte: movil ? 0 : Math.min(1, Math.max(0, -s.caja[0] / W * 5)), lb: s.luz, par: P2, foco: [s.bx, s.by] }); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     for (const s of vis) { const e = s.e; if (e.aro > 0 && e.disp < 1) chispas(movil ? 430 : 900, { modo: 1, av: e.aro, disp: e.disp, rad: Math.min(s.bh * (movil ? .5 : .57), H * .3), c: [s.bx - P2[0] * .5, s.by - s.bh * .6 - P2[1] * .5], l: s.luz });
       if (e.c1 > 0 && e.k1 < 1.05) cinta({ P: s.r1, fase: s.fase, ancho: H * (movil ? .1 : .135), giro: .5, tuerce: 4.4, cab: e.c1, cola: e.k1, op: 1, s0: s.s0, s1: s.s1, s2: s.s2 }); }
     const ing = (s, frente) => s.t.notas.forEach((t, i) => { const q = s.ing[i], e = Math.max(0, s.e.ing * 1.24 - i * .12), v = Math.min(1, e); if (!v || q.f !== frente) return; const sale = s === a && ant >= 0, z = sale ? 1 + (1 - v) * .8 : .3 + .7 * e;
@@ -141,17 +159,17 @@ void main(){vec2 p; float z=1.,al=1.,tw=.5+.5*sin(T*(2.+a.z*5.)+a.w*40.); vS=0.;
       quad({ S: t.t, c: [x + Math.sin(T * .5 + i * 2) * 7 + P2[0] * q.p, y + Math.cos(T * .62 + i * 3) * 9 + P2[1] * q.p], tam: [q.w * z, al * z], piv: .5, rz: Math.sin(T * .33 + i * 2) * .22 + (1 - v) * 2.4 * (i % 2 ? 1 : -1), fi: Math.sin(T * .4 + i) * .5, op: Math.min(1, v * 1.6), l: s.luz, bril: .5 + Math.sin(T * .7 + i) * .7, osc: frente ? .88 : .72 }); });
     for (const s of vis) ing(s, false);
     if (fv) for (const s of vis) { const e = s.e, c = [s.bx + P2[0] * .3, s.by], tam = [s.bw, s.bh];
-      quad({ modo: 1, S: s.t.frasco, c: [s.bx, s.by + s.bh * .035], tam: [s.bw * 1.7, s.bh * .13], op: 1 - e.dis, l: s.luz });
-      if (e.dis < 1) quad({ S: s.t.frasco, c, tam, fi: Math.sin(T * .42) * .13 + par[0] * .2 + e.giro, dis: e.dis, sg: e.sg, l: s.luz, bril: e.bril > -1 && e.bril < 1.7 ? e.bril : ((T * .16) % 1) * 3.4 - 1 });
+      if (!s.cine) quad({ modo: 1, S: s.t.frasco, c: [s.bx, s.by + s.bh * .035], tam: [s.bw * 1.7, s.bh * .13], op: 1 - e.dis, l: s.luz });
+      if (e.dis < 1 && !s.cine) quad({ S: s.t.frasco, c, tam, fi: Math.sin(T * .42) * .13 + par[0] * .2 + e.giro, dis: e.dis, sg: e.sg, l: s.luz, bril: e.bril > -1 && e.bril < 1.7 ? e.bril : ((T * .16) % 1) * 3.4 - 1 });
       if (e.dis > 0 && e.dis < 1) { usa('polvo', polvo, { S: s.t.frasco, c, tam, dis: e.dis, sg: e.sg, l: s.luz }); gl.drawArrays(gl.POINTS, 0, polvo.c); } }
     for (const s of vis) ing(s, true);
     for (const s of vis) { const e = s.e; if (e.c2 > 0 && e.k2 < 1.05) { cinta({ P: s.r2, fase: s.fase + 2, ancho: H * (movil ? .062 : .092), giro: 1.1, tuerce: -4.9, cab: e.c2, cola: e.k2, op: .97, s0: s.s0, s1: s.s1, s2: s.s2 });
         chispas(170, { modo: 2, P: s.r2, fase: s.fase + 2, cab: e.c2, cola: e.k2, l: s.luz, c: [0, 0] }); } }
-    chispas(movil ? 70 : 150, { modo: 0, l: n.luz, c: [0, 0], op: .85 });
+    chispas(n.cine ? 36 : movil ? 70 : 150, { modo: 0, l: n.luz, c: [0, 0], op: n.cine ? .5 : .85 });
     if (g.m > 0 && g.m < 1) { usa('bruma', tri, { N: ruido, m: g.m, dir: g.dir, lb: n.luz }); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     dibujado = fv; };
 
-  const paso = (t, dt) => { if (!vivo || !corre) return; const v = visible(); if (!v && dibujado === frascoVisto()) { cuadros = 0; return; }
+  const paso = (t, dt) => { if (!vivo || !corre) return; const v = visible(); rueda(v); if (!v && dibujado === frascoVisto()) { cuadros = 0; return; }
     T += Math.min(dt, 50) / 1000; for (const i of [0, 1]) par[i] += (meta[i] - par[i]) * Math.min(1, dt / 260);
     // si el equipo se queda corto baja la nitidez, pero nunca tanto como para emborronar el frasco
     if (++cuadros > 12) { lentos += dt > 24 ? 1 : -.5; if (lentos < 0) lentos = 0; if (lentos > 9 && esc > piso) { esc = Math.max(piso, esc * .8); lentos = 0; cuadros = 0; mide(); } } dibuja(); };
@@ -164,7 +182,10 @@ void main(){vec2 p; float z=1.,al=1.,tw=.5+.5*sin(T*(2.+a.z*5.)+a.w*40.); vS=0.;
   const api = {
     get vivo() { return vivo; }, cv,
     // p: perfumes con {id, seda:[sombra, medio, brillo], luz}
-    preparar: async (p, i) => { const s = sl[i] ??= {}; return s.lista ??= (async () => { const [fondo, fr, ...notas] = await Promise.all([carga(`img/portada-${p.id}.webp`, innerWidth > 860 ? 1280 : 960), carga(`img/frasco-${p.id}.webp`), ...[0, 1, 2].map(j => carga(`img/nota-${p.id}-${j}.webp`))]);
+    preparar: async (p, i) => { const s = sl[i] ??= {}; return s.lista ??= (async () => {
+      if (p.cine) { const im = new Image(); im.src = `img/portada-${p.id}.webp`; const [fr] = await Promise.all([carga(`img/frasco-${p.id}.webp`), im.decode()]), foto = tex(im, gl.RGB);
+        return void Object.assign(s, { id: p.id, cine: { corte: p.cine.corte, foto, t: foto, reg: [0, 0, 1, 1] }, t: { fondo: foto, frasco: fr.t, notas: [] }, luz: c3(p.luz), fase: 0, e: nuevo(), ok: true }); }
+      const [fondo, fr, ...notas] = await Promise.all([carga(`img/portada-${p.id}.webp`, innerWidth > 860 ? 1280 : 960), carga(`img/frasco-${p.id}.webp`), ...[0, 1, 2].map(j => carga(`img/nota-${p.id}-${j}.webp`))]);
       Object.assign(s, { t: { fondo, frasco: fr.t, notas }, s0: c3(p.seda[0]), s1: c3(p.seda[1]), s2: c3(p.seda[2]), luz: c3(p.luz), fase: i * 2.1, e: nuevo(), ok: true }); })(); },
     lista: i => !!sl[i]?.ok,
     medir: (w, h, m, cajas) => { W = w; H = h; movil = m; const dp = devicePixelRatio || 1; tope = Math.min(dp, m ? 2.5 : 2, Math.sqrt(4.6e6 / (w * h))); piso = Math.min(tope, m ? 1.75 : 1); esc = tope; cv.style.width = w + 'px'; cv.style.height = h + 'px';
@@ -175,13 +196,17 @@ void main(){vec2 p; float z=1.,al=1.,tw=.5+.5*sin(T*(2.+a.z*5.)+a.w*40.); vS=0.;
         s.ing = [{ x: -an, y: bh * .2, w: k * 1.05, f: true, p: -1.5 }, { x: an * 1.02, y: bh * (m ? .12 : .31), w: k, f: true, p: -1.2 }, { x: an * .86, y: -bh * .5, w: k * 1.05, f: false, p: .7 }]; });
       mide(); if (corre && sl[act]?.ok) dibuja(); },
     puntero: (x, y) => meta = [x, y],
-    iniciar: (padre, i, v, fv) => { act = i; ant = -1; visible = v; frascoVisto = fv; g.m = 1; padre.append(cv); corre = true; gsap.ticker.add(paso); dibuja(); return entra(gsap.timeline(), sl[i].e, 1, .1); },
+    iniciar: (padre, i, v, fv) => { act = i; ant = -1; visible = v; frascoVisto = fv; g.m = 1; padre.append(cv); corre = true; gsap.ticker.add(paso); dibuja(); return entra(gsap.timeline(), sl[i].e, 1, .1, sl[i]); },
     ir: (i, dir) => { linea?.progress(1).kill(); if (i === act) return; ant = act; act = i; const o = sl[ant].e, n = sl[i].e = nuevo(); g.dir = dir; g.m = 0; o.sg = -dir; const tl = linea = gsap.timeline({ onComplete: () => { ant = -1; linea = null; } });
+      if (sl[ant].cine) tl.to(o, { zoom: 1.16, brillo: 1.35, duration: 1.7, ease: 'power2.in' }, 0);
       tl.to(o, { dis: 1, duration: 1.05, ease: 'power1.in' }, 0).to(o, { giro: -.5 * dir, duration: 1, ease: 'power2.in' }, 0).to(o, { k1: 1.1, duration: .95, ease: 'power2.in' }, 0).to(o, { k2: 1.1, duration: .85, ease: 'power2.in' }, .05).to(o, { aro: Math.max(o.aro, 1.1), disp: 1, duration: .8, ease: 'power2.out' }, 0).to(o, { ing: 0, duration: .7, ease: 'power2.in' }, 0)
         .to(g, { m: 1, duration: 1.7, ease: 'power1.inOut' }, .12).fromTo(g, { luz: 1 }, { luz: 1.6, duration: .8, ease: 'power2.in' }, .1).to(g, { luz: 1, duration: 1.6, ease: 'power2.out' }, .9);
-      entra(tl, n, dir, .78); return tl; },
+      entra(tl, n, dir, .78, sl[i]); return tl; },
   };
-  const entra = (tl, e, dir, t) => { e.sg = dir; linea = tl;
+  const entra = (tl, e, dir, t, s) => { e.sg = dir; linea = tl;
+    // con video no hay seda ni aro: la cámara llega desde lejos, sube la luz y un destello rosa y verde recorre la escena
+    if (s.cine) { if (s.cine.v) s.cine.v.currentTime = 0; const t0 = Math.max(0, t - .7);
+      return tl.fromTo(e, { zoom: 1.3 }, { zoom: 1, duration: 3.4, ease: 'expo.out' }, t0).fromTo(e, { brillo: .12 }, { brillo: 1, duration: 2.1, ease: 'power2.inOut' }, t0).fromTo(e, { barre: .1 }, { barre: 1.9, duration: 2.3, ease: 'power1.inOut' }, t0 + .55).to(e, { dis: 0, duration: 1.35, ease: 'power1.out' }, t); }
     return tl.to(e, { dis: 0, duration: 1.35, ease: 'power1.out' }, t).fromTo(e, { giro: .85 * dir }, { giro: 0, duration: 2, ease: 'power3.out' }, t).fromTo(e, { bril: -.6 }, { bril: 1.7, duration: 1.5, ease: 'power1.inOut' }, t + .9)
       .to(e, { c1: 1.12, duration: 1.45, ease: 'power2.inOut' }, t + .25).to(e, { c2: 1.12, duration: 1.5, ease: 'power2.inOut' }, t + .6).to(e, { aro: 1.1, duration: 1.3, ease: 'power1.inOut' }, t + .55).to(e, { ing: 1, duration: 1.5, ease: 'back.out(1.3)' }, t + .5).to(e, { disp: .6, duration: 3.4, ease: 'sine.inOut' }, t + 2.3); };
   return api;

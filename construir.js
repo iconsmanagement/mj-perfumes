@@ -33,7 +33,7 @@ const orden = l => [...l].sort((a, b) => a.top - b.top || a.nombre.localeCompare
 
 fs.rmSync(S, { recursive: true, force: true }); fs.mkdirSync(S);
 for (const f of ['app.js', 'viaje.js', 'escena.js', 'productos.js', 'catalogo.js', 'textos.js', 'estilos.css', 'paginas.css']) fs.copyFileSync(path.join(R, f), path.join(S, f));
-for (const d of ['img', 'compartir']) fs.cpSync(path.join(R, d), path.join(S, d), { recursive: true });
+for (const d of ['img', 'video', 'compartir']) fs.cpSync(path.join(R, d), path.join(S, d), { recursive: true });
 
 const marcas = [...new Set(L.map(p => p.marca))].sort(), uM = m => `marcas/${slug(m)}.html`, uC = k => `categorias/perfumes-${slug(CATEGORIAS.find(x => x[0] === k)[1])}.html`;
 for (const p of L) { const que = `Perfume árabe para ${GEN[p.g]}`, dp = p.d ? `${CERCA[p.d[3]]} ${p.d[0]} de ${p.d[1]}.` : '';

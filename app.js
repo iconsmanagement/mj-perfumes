@@ -31,19 +31,20 @@ $('#fWa').textContent = 'WhatsApp ' + TIENDA.whatsappTexto; $('#fWa').href = 'ht
 /* ---------- Portada ---------- */
 const hero = $('.hero'), hb = $('#hb'); let hi = -1;
 const heroBox = p => { const m = innerWidth <= 860, w = hero.clientWidth, h = m ? parseFloat(getComputedStyle(hero).paddingTop) + 30 : hero.clientHeight;
-  const W = Math.max(w, h * 16 / 9), H = W * 9 / 16; return { m, h, W, H, x: clamp(w - W, (m ? .5 : .62) * w - p.port.x * W, 0), y: m ? .86 * h - p.port.y * H : h - H }; };
-const altoF = (p, m, h) => m ? h * Math.min(.47 * p.port.k, .405) : Math.min(h * .6, 560) * p.port.k;
+  const c = p.cine, W = c && m ? .4 * h / c.alto * 16 / 9 : Math.max(w, h * 16 / 9), H = W * 9 / 16;
+  return { m, h, W, H, x: clamp(w - W, (m ? .5 : c ? .7 : .62) * w - p.port.x * W, 0), y: m ? .86 * h - p.port.y * H : (h - H) * (c ? .5 : 1) }; };
+const altoF = (p, m, h, H) => p.cine ? H * p.cine.alto : m ? h * Math.min(.47 * p.port.k, .405) : Math.min(h * .6, 560) * p.port.k;
 const placeHero = () => { const p = P[hi], { m, h, W, H, x, y } = heroBox(p);
-  $$('#hbg img').forEach(im => im.style.cssText += `;width:${W}px;height:${H}px;left:${x}px;top:${y}px`);
-  const bh = altoF(p, m, h), bw = bh * p.ratio;
+  $$('#hbg > :is(img, .cinta)').forEach(im => im.style.cssText += `;width:${W}px;height:${H}px;left:${x}px;top:${y}px`);
+  const bh = altoF(p, m, h, H), bw = bh * p.ratio;
   hb.style.cssText += `;width:${bw}px;height:${bh}px;left:${x + p.port.x * W - bw / 2}px;top:${y + p.port.y * H - bh}px`; };
 const conGL = () => !calm && VIAJE?.vivo, caja4 = b => [b.x, b.y, b.W, b.H];
 const E3 = calm ? null : ESCENA, conE = () => E3?.vivo && E3.cv.isConnected, minus = t => t[0].toLowerCase() + t.slice(1);
-const cajas = () => { const { m, h } = heroBox(P[0]); return [hero.clientWidth, Math.round(h), m, P.map(p => { const b = heroBox(p), bh = altoF(p, m, h); return { caja: caja4(b), bx: b.x + p.port.x * b.W, by: b.y + p.port.y * b.H, bh, bw: bh * p.ratio }; })]; };
+const cajas = () => { const { m, h } = heroBox(P[0]); return [hero.clientWidth, Math.round(h), m, P.map(p => { const b = heroBox(p), bh = altoF(p, m, h, b.H); return { caja: caja4(b), bx: b.x + p.port.x * b.W, by: b.y + p.port.y * b.H, bh, bw: bh * p.ratio }; })]; };
 $('#hbar').innerHTML = P.map((p, i) => `<button data-i="${i}" aria-label="Ver ${p.nombre}"><i></i></button>`).join('');
 /* Título, notas y precio del perfume que está en la portada */
 const L1 = '.htit .ln > span', C1 = '#hSub, #hcard > *';
-const pone = p => { $$(L1).forEach((l, i) => l.innerHTML = p.titulo[i]); const n = p.notas.map(x => x[1]); $('#hSub').textContent = `${n[0]}, ${minus(n[1])}${/ y /.test(n[2]) ? ', ' : ' y '}${minus(n[2])}`;
+const pone = p => { hero.classList.toggle('cine', !!p.cine); $$(L1).forEach((l, i) => l.innerHTML = p.titulo[i]); const n = p.notas.map(x => x[1]); $('#hSub').textContent = `${n[0]}, ${minus(n[1])}${/ y /.test(n[2]) ? ', ' : ' y '}${minus(n[2])}`;
   $('#hcard').innerHTML = `<p>${p.marca}, ${p.familia.toLowerCase()}</p><h3>${p.nombre}</h3><b>${precio(p.precios[t0(p)])}</b><button class="btn or" data-add="${p.id}" data-t="${t0(p)}" data-hero="1">Agregar<i class="go"></i></button>`; };
 const entraTexto = p => { pone(p);
   gsap.fromTo(L1, { yPercent: 112, rotation: 5 }, { yPercent: 0, rotation: 0, duration: 1.25, stagger: .13, ease: 'expo.out', clearProps: 'transform' });
@@ -55,21 +56,23 @@ const texto = (p, anima) => { turno?.kill(); gsap.killTweensOf(L1); gsap.killTwe
   if (!anima) return pone(p);
   if (anima === 'inicio') return entraTexto(p);
   gsap.to(L1, { yPercent: -112, duration: .6, stagger: .07, ease: 'power3.in' }); gsap.to(C1, { opacity: 0, y: -12, duration: .45, ease: 'power2.in' }); turno = gsap.delayedCall(.82, entraTexto, [p]); };
+const cinta = p => { const v = document.createElement('video'); v.className = 'cinta'; v.muted = v.loop = v.playsInline = v.autoplay = true; v.setAttribute('muted', ''); v.poster = `img/portada-${p.id}.webp`; v.src = `video/${p.id}.h264.mp4`; $('#hbg').prepend(v); placeHero(); v.play().catch(() => {}); };
 const setHero = (i, dir) => { if (i === hi) return; const first = hi < 0, p = P[i]; hi = i;
   hb.dataset.open = p.id; hb.setAttribute('aria-label', `Entrar en el mundo de ${p.nombre}`); $$('#hbar button').forEach((b, k) => { b.firstChild.style.transform = ''; b.toggleAttribute('data-on', k === i); });
-  const im = new Image(), b = hb.querySelector('img'), old = $$('#hbg img'); im.alt = ''; im.src = `img/portada-${p.id}.webp`; $('#hbg').prepend(im); b.src = `img/frasco-${p.id}.webp`; placeHero();
+  const im = new Image(), b = hb.querySelector('img'), old = $$('#hbg > :is(img, .cinta)'); im.alt = ''; hb.toggleAttribute('data-cine', !!p.cine); im.src = `img/portada-${p.id}.webp`; $('#hbg').prepend(im); b.src = `img/frasco-${p.id}.webp`; placeHero();
   if (first || calm) { old.forEach(o => o.remove()); texto(p, first && !calm && 'inicio'); return; }
   texto(p, true);
   if (conE()) { old.forEach(o => o.remove()); E3.preparar(p, i).then(() => { if (hi === i) E3.ir(i, dir); }); return; }
-  // sin tarjeta gráfica: fundido entre fotos
+  // sin tarjeta gráfica: fundido entre fotos, y el video como un video normal
+  if (p.cine) cinta(p);
   old.forEach(o => { $('#hbg').append(o); gsap.to(o, { opacity: 0, duration: .9, onComplete: () => o.remove() }); });
   gsap.fromTo(b, { opacity: 0, x: 60 * dir }, { opacity: 1, x: 0, duration: 1, ease: 'power3.out', clearProps: 'all' }); };
 const heroVe = { v: true }; new IntersectionObserver(e => heroVe.v = e[0].isIntersecting, { threshold: .05 }).observe(hero);
 /* Avance automático: se detiene con el botón, al pasar por encima, con el teclado o al salir de la portada */
-let pausa = calm, encima = false, avance = 0; const DUR = 9, sigue = d => { avance = 0; setHero((hi + d + 3) % 3, d); };
+let pausa = calm, encima = false, avance = 0; const DUR = 9, dura = () => P[hi].cine ? 11 : DUR, sigue = d => { avance = 0; setHero((hi + d + 3) % 3, d); };
 const pinPausa = () => { $('#hPausa').setAttribute('aria-label', pausa ? 'Reanudar el carrusel' : 'Pausar el carrusel'); $('#hPausa').classList.toggle('on', pausa); };
 const quieta = () => pausa || encima || !heroVe.v || cur || $('#ficha').open || $('#cart').classList.contains('on');
-gsap.ticker.add((t, dt) => { if (!heroVe.v) return; if (!quieta()) avance += Math.min(dt, 60) / 1000 / DUR; if (avance >= 1) sigue(1);
+gsap.ticker.add((t, dt) => { if (!heroVe.v) return; if (!quieta()) avance += Math.min(dt, 60) / 1000 / dura(); if (avance >= 1) sigue(1);
   const b = $('#hbar').children[hi]?.firstChild; if (b) b.style.transform = `scaleX(${pausa ? 1 : avance})`; });
 $('#hPausa').onclick = () => { pausa = !pausa; pinPausa(); }; pinPausa();
 $('#hNext').onclick = () => sigue(1); $('#hPrev').onclick = () => sigue(-1);
@@ -77,13 +80,13 @@ $('#hbar').onclick = e => { const b = e.target.closest('[data-i]'), i = b && +b.
 for (const s of ['#hcard', '.hcta', '.hnav', '#hb']) { const n = $(s);
   n.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') encima = true; }); n.addEventListener('pointerleave', () => encima = false);
   n.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) encima = true; }); n.addEventListener('focusout', () => encima = false); }
-setHero(1, 1);
+const INI = 0; setHero(INI, 1); // el perfume con el que abre la tienda
 if (E3) { hero.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = hero.getBoundingClientRect(); E3.puntero((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1); });
   E3.perdido = () => hero.classList.remove('gl3');
   // primero la escena que se ve; las otras dos se preparan después, sin estorbar
   const arranca = () => { if (!E3.vivo || conE() || !E3.lista(hi)) return; E3.medir(...cajas()); E3.iniciar($('#hbg'), hi, () => heroVe.v && !cur, () => hb.firstElementChild.style.visibility !== 'hidden'); hero.classList.add('gl3'); };
-  (async () => { await E3.preparar(P[1], 1); arranca();
-    for (const i of [2, 0]) { await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 900 })); await E3.preparar(P[i], i); arranca(); } })().catch(() => {}); }
+  (async () => { await E3.preparar(P[INI], INI); arranca();
+    for (const i of [1, 2]) { await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 900 })); await E3.preparar(P[i], i); arranca(); } })().catch(() => {}); }
 let tx0 = null; hero.addEventListener('touchstart', e => tx0 = e.touches[0].clientX, { passive: true });
 hero.addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - tx0; if (Math.abs(d) > 60) d < 0 ? $('#hNext').click() : $('#hPrev').click(); });
 

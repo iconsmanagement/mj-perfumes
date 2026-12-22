@@ -11,6 +11,7 @@ const TIENDA = {
 // precios: { 'tamaño': valor en pesos }. Con null la tienda muestra "Precio por confirmar".
 // Ejemplo con precio: precios: { '100 ml': 210000 }
 // titulo, seda y luz: el texto, los colores de la seda (sombra, medio, brillo) y la luz de la portada.
+// cine: la portada es una escena con video (video/ID.*.mp4) y el frasco ya viene en la imagen. alto: cuánto ocupa el frasco; corte: dónde empieza la versión para celular.
 // hall / slab / port: dónde se apoya el frasco (fracción del ancho y alto de cada imagen). h y k: tamaño del frasco.
 const PERFUMES = [
   { id: 'rome', g: 'H', fam: 'M', cat: ['calor', 'oficina', 'noche'], top: 40, foto: true, nombre: 'Rome Extradose', marca: 'Mast', ar: 'روما', familia: 'Fresco amaderado', color: '#8c2f4e',
@@ -19,7 +20,7 @@ const PERFUMES = [
     notas: [['Salida', 'Bergamota'], ['Corazón', 'Hoja de higuera'], ['Fondo', 'Sándalo']],
     precios: { '80 ml': 320000 },
     ratio: .3463, hall: { x: .197, y: .779, h: .35 }, arco: .2137, slab: { x: .326, y: .705, h: .57 }, fx: 'petalo',
-    titulo: ['Sombra', 'de <em>higuera</em>'], seda: ['#4d1420', '#cf8a72', '#ffe9da'], luz: '#ff9d82', port: { x: .68, y: .81, k: 1.08 } },
+    titulo: ['Sombra', 'de <em>higuera</em>'], luz: '#ff6a9a', port: { x: .7008, y: .7445 }, cine: { alto: .567, corte: .4 } },
   { id: 'khamrah', g: 'U', fam: 'D', cat: ['frio', 'noche', 'dulce'], top: 1, foto: true, nombre: 'Khamrah', marca: 'Lattafa', ar: 'خمرة', familia: 'Dulce especiado', color: '#a8481a',
     texto: 'Canela y nuez moscada sobre dátil y praliné, con vainilla y haba tonka al final. Dulce, cálido y envolvente.',
     ideal: 'Hombre y mujer, noches y clima fresco',
